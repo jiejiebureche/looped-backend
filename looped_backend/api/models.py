@@ -1,12 +1,75 @@
 from django.db import models
-from django.contrib.auth.models import User
+from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin
+from uuid import uuid4
 
 # Create your models here.
-class Note(models.Model):
-    author = models.ForeignKey(User, on_delete=models.CASCADE, related_name='notes')
-    title = models.CharField(max_length=100)
-    content = models.TextField()
-    created_at = models.DateTimeField(auto_now_add=True)
 
+class UserManager(BaseUserManager):
+    def create_user(self, email, username, name=None, age=None, password=None):
+        if not email:
+            raise ValueError("Users must have an email address")
+        if not username:
+            raise ValueError("Users must have a username")
+        
+        user = self.model(
+            email=self.normalize_email(email),
+            username=username,
+            name=name,
+            age=age,
+        )
+        
+        user.set_password(password)
+        user.save()
+        return user
+
+    def create_superuser(self, email, username, password, name=None, age=None):
+        user = self.create_user(
+            email=self.normalize_email(email),
+            username=username,
+            password=password,
+            name=name,
+            age=age,
+        )
+        user.is_admin = True
+        user.is_staff = True
+        user.is_superuser = True
+        user.save()
+        return user
+
+def get_profile_image_filepath(self, filename):
+    return f'profile_images/{self.pk}/{"profile_image.png"}'
+
+def get_default_profile_image():
+    return "profile_images/default_profile_image.png"
+
+class User(AbstractBaseUser, PermissionsMixin):
+    id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
+    name = models.CharField(max_length=60, blank=True)
+    age = models.PositiveIntegerField(null=True, blank=True)
+    email = models.EmailField(verbose_name="email", max_length=60, unique=True)
+    username = models.CharField(max_length=30, unique=True)
+    date_joined = models.DateTimeField(verbose_name='date joined', auto_now_add=True)
+    last_login = models.DateTimeField(verbose_name='last login', auto_now=True)    
+    is_admin = models.BooleanField(default=False)
+    is_active = models.BooleanField(default=True)
+    is_staff = models.BooleanField(default=False)
+    is_superuser = models.BooleanField(default=False)
+    profile_image = models.ImageField(max_length=255, upload_to=get_profile_image_filepath, blank=True, null=True, default=get_default_profile_image)
+    hide_email = models.BooleanField(default=True)
+
+    objects = UserManager()
+
+    USERNAME_FIELD = 'email'
+    REQUIRED_FIELDS = ['username']
+    
     def __str__(self):
-        return self.title
+        return self.username
+    
+    def get_profile_image_filename(self):
+        return str(self.profile_image)[str(self.profile_image).index(f'profile_images/{self.pk}/'):]
+
+    def has_perm(self, perm, obj=None):
+        return self.is_admin
+    
+    def has_module_perms(self, app_label):
+        return True

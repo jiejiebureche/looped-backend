@@ -1,8 +1,9 @@
 from django.urls import path
-from . import views
+from api.views import CreateUserView, CustomAuthTokenByEmail
+
+app_name = 'api'
 
 urlpatterns = [
-    path('notes/', views.NoteListCreate.as_view(), name='note-list'),
-    path('notes/delete/<int:pk>/', views.NoteDelete.as_view(), name='note-delete'),
-    # path('users/', views.CreateUserView.as_view(), name='user-create'),
+    path('api/register/', CreateUserView.as_view(), name='register_api'),
+    path('api/login/', CustomAuthTokenByEmail.as_view(), name='login_api'),
 ]
