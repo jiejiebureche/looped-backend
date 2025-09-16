@@ -11,8 +11,12 @@ class UserSerializer(serializers.ModelSerializer):
         extra_kwargs = {'password': {'write_only': True}}
         
     def create(self, validated_data):
+        # create user but set inactive until they confirm email
         user = User.objects.create_user(**validated_data)
+        user.is_active = False
+        user.save()
         return user
+
 
 class EmailAuthTokenSerializer(serializers.Serializer):
     email = serializers.EmailField(label=_("Email"))
@@ -27,9 +31,11 @@ class EmailAuthTokenSerializer(serializers.Serializer):
         password = attrs.get("password")
 
         if email and password:
-            # pass email as username to authenticate because USERNAME_FIELD = 'email'
-            user = authenticate(request=self.context.get("request"),
-                                username=email, password=password)
+            user = authenticate(
+                request=self.context.get("request"),
+                username=email,
+                password=password
+            )
             if not user:
                 raise serializers.ValidationError(
                     _("Unable to log in with provided credentials."),
@@ -42,7 +48,10 @@ class EmailAuthTokenSerializer(serializers.Serializer):
             )
 
         if not user.is_active:
-            raise serializers.ValidationError(_("User account is disabled."), code="authorization")
+            raise serializers.ValidationError(
+                _("Please verify your email before logging in."),
+                code="authorization",
+            )
 
         attrs["user"] = user
         return attrs

@@ -111,6 +111,17 @@ DATABASES = {
     }
 }
 
+ACCOUNT_EMAIL_VERIFICATION = 'mandatory'  # ensures email confirmation
+ACCOUNT_AUTHENTICATION_METHOD = 'email'   # login via email
+ACCOUNT_EMAIL_REQUIRED = True
+
+EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+
+FRONTEND_URL = "http://localhost:5173"
+
+FRONTEND_URL = "http://localhost:5173"
+
+DEFAULT_FROM_EMAIL = "Looped <noreply@looped.com>"
 
 # Password validation
 # https://docs.djangoproject.com/en/5.2/ref/settings/#auth-password-validators

@@ -5,7 +5,7 @@ from uuid import uuid4
 # Create your models here.
 
 class UserManager(BaseUserManager):
-    def create_user(self, email, username, name=None, age=None, password=None):
+    def create_user(self, email, username, name=None, age=None, password=None, **extra_fields):
         if not email:
             raise ValueError("Users must have an email address")
         if not username:
@@ -16,23 +16,26 @@ class UserManager(BaseUserManager):
             username=username,
             name=name,
             age=age,
+            **extra_fields,
         )
         
         user.set_password(password)
         user.save()
         return user
 
-    def create_superuser(self, email, username, password, name=None, age=None):
+    def create_superuser(self, email, username, password, name=None, age=None, **extra_fields ):
         user = self.create_user(
             email=self.normalize_email(email),
             username=username,
             password=password,
             name=name,
             age=age,
+            **extra_fields,
         )
         user.is_admin = True
         user.is_staff = True
         user.is_superuser = True
+        user.is_active = True
         user.save()
         return user
 
@@ -51,7 +54,7 @@ class User(AbstractBaseUser, PermissionsMixin):
     date_joined = models.DateTimeField(verbose_name='date joined', auto_now_add=True)
     last_login = models.DateTimeField(verbose_name='last login', auto_now=True)    
     is_admin = models.BooleanField(default=False)
-    is_active = models.BooleanField(default=True)
+    is_active = models.BooleanField(default=False)
     is_staff = models.BooleanField(default=False)
     is_superuser = models.BooleanField(default=False)
     profile_image = models.ImageField(max_length=255, upload_to=get_profile_image_filepath, blank=True, null=True, default=get_default_profile_image)
